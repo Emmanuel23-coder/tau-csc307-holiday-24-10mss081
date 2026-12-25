@@ -23,10 +23,17 @@ class _ProfileAppState extends State<ProfileApp> {
   }
 
   ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+
     return ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF1F6F5C),
+        seedColor: const Color(0xFF5B3FD6),
         brightness: brightness,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor:
+        isDark ? const Color(0xFF2A1F5C) : const Color(0xFF4B2FB8),
+        foregroundColor: Colors.white,
       ),
     );
   }
