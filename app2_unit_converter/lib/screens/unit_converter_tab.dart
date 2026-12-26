@@ -35,6 +35,14 @@ class _UnitConverterTabState extends State<UnitConverterTab>
     });
   }
 
+  void _swapUnits() {
+    setState(() {
+      final oldFrom = _from;
+      _from = _to;
+      _to = oldFrom;
+    });
+  }
+
   String? _validate(String? text) {
     if (text == null || text.trim().isEmpty) return 'Enter a value';
     final number = double.tryParse(text.trim());
@@ -60,7 +68,7 @@ class _UnitConverterTabState extends State<UnitConverterTab>
     return InputDecorator(
       decoration: InputDecoration(
         labelText: label,
-        border: const OutlineInputBorder(),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -77,10 +85,40 @@ class _UnitConverterTabState extends State<UnitConverterTab>
     );
   }
 
+  Widget _resultPanel() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(28),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF4B2FB8), Color(0xFF7C5CE6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Text('Result', style: TextStyle(color: colors.primaryContainer)),
+          const SizedBox(height: 8),
+          Text(
+            _result,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 36,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -95,53 +133,69 @@ class _UnitConverterTabState extends State<UnitConverterTab>
                 segments: const [
                   ButtonSegment(
                     value: Category.temperature,
+                    icon: Icon(Icons.thermostat),
                     label: Text('Temp'),
                   ),
-                  ButtonSegment(value: Category.length, label: Text('Length')),
-                  ButtonSegment(value: Category.weight, label: Text('Weight')),
+                  ButtonSegment(
+                    value: Category.length,
+                    icon: Icon(Icons.straighten),
+                    label: Text('Length'),
+                  ),
+                  ButtonSegment(
+                    value: Category.weight,
+                    icon: Icon(Icons.scale),
+                    label: Text('Weight'),
+                  ),
                 ],
                 selected: {_category},
                 onSelectionChanged: _changeCategory,
               ),
-              const SizedBox(height: 20),
-              TextFormField(
-                // A new key for each category clears old error messages.
-                key: ValueKey(_category),
-                controller: _controller,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: _validate,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Value',
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _unitPicker('From', _from, (u) => _from = u),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: _unitPicker('To', _to, (u) => _to = u)),
-                ],
-              ),
-              const SizedBox(height: 24),
+              _resultPanel(),
+              const SizedBox(height: 16),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      const Text('Result'),
-                      const SizedBox(height: 8),
-                      Text(
-                        _result,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium,
+                      TextFormField(
+                        // A new key for each category clears old errors.
+                        key: ValueKey(_category),
+                        controller: _controller,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        validator: _validate,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                          signed: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Enter value',
+                          prefixIcon: const Icon(Icons.edit_outlined),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _unitPicker(
+                              'From',
+                              _from,
+                                  (u) => _from = u,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Swap units',
+                            onPressed: _swapUnits,
+                            icon: const Icon(Icons.swap_horiz),
+                          ),
+                          Expanded(
+                            child: _unitPicker('To', _to, (u) => _to = u),
+                          ),
+                        ],
                       ),
                     ],
                   ),
