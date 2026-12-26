@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cgpa_tab.dart';
 import 'unit_converter_tab.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -10,19 +11,24 @@ class HomeScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Student Tools'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.swap_horiz), text: 'Converter'),
-              Tab(icon: Icon(Icons.school), text: 'CGPA'),
-            ],
-          ),
-        ),
-        body: const TabBarView(
+        appBar: AppBar(title: const Text('Smart Calculator')),
+        body: const Column(
           children: [
-            UnitConverterTab(),
-            Center(child: Text('CGPA calculator coming next')),
+            Material(
+              color: Colors.white,
+              child: TabBar(
+                indicatorSize: TabBarIndicatorSize.tab,
+                tabs: [
+                  Tab(text: 'Unit Converter'),
+                  Tab(text: 'CGPA Calculator'),
+                ],
+              ),
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [UnitConverterTab(), CgpaTab()],
+              ),
+            ),
           ],
         ),
       ),

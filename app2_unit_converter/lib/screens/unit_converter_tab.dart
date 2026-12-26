@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/converter.dart';
+import '../widgets/app_widgets.dart';
 
 class UnitConverterTab extends StatefulWidget {
   const UnitConverterTab({super.key});
@@ -60,16 +61,58 @@ class _UnitConverterTabState extends State<UnitConverterTab>
     return '${convert(value, _from, _to).toStringAsFixed(2)} $_to';
   }
 
-  Widget _unitPicker(
-      String label,
-      String selected,
-      ValueChanged<String> onChanged,
-      ) {
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+  static const _unitNames = {
+    '°C': 'Celsius (°C)',
+    '°F': 'Fahrenheit (°F)',
+    'm': 'Metres (m)',
+    'ft': 'Feet (ft)',
+    'cm': 'Centimetres (cm)',
+    'kg': 'Kilograms (kg)',
+    'lb': 'Pounds (lb)',
+  };
+
+  String get _formula {
+    if (_from == _to) return 'Same unit: no conversion needed';
+    if (_from == '°C') return 'Formula: °F = (°C × 9/5) + 32';
+    if (_from == '°F') return 'Formula: °C = (°F − 32) × 5/9';
+    return 'Formula: 1 $_from = ${convert(1, _from, _to).toStringAsFixed(4)} $_to';
+  }
+
+  Widget _categoryCard(Category category, IconData icon, String label) {
+    final selected = category == _category;
+    final primary = Theme.of(context).colorScheme.primary;
+    final color = selected ? primary : Colors.black54;
+
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          if (!selected) _changeCategory({category});
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: selected ? primary.withValues(alpha: 0.08) : Colors.white,
+            border: Border.all(
+              color: selected ? primary : const Color(0xFFE6E4F0),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 32),
+              const SizedBox(height: 8),
+              FittedBox(child: Text(label, style: TextStyle(color: color))),
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _unitPicker(String selected, ValueChanged<String> onChanged) {
+    return InputDecorator(
+      decoration: const InputDecoration(),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: selected,
@@ -77,7 +120,7 @@ class _UnitConverterTabState extends State<UnitConverterTab>
           isExpanded: true,
           items: [
             for (final unit in units[_category]!)
-              DropdownMenuItem(value: unit, child: Text(unit)),
+              DropdownMenuItem(value: unit, child: Text(_unitNames[unit]!)),
           ],
           onChanged: (unit) => setState(() => onChanged(unit!)),
         ),
@@ -85,126 +128,87 @@ class _UnitConverterTabState extends State<UnitConverterTab>
     );
   }
 
-  Widget _resultPanel() {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF4B2FB8), Color(0xFF7C5CE6)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          Text('Result', style: TextStyle(color: colors.primaryContainer)),
-          const SizedBox(height: 8),
-          Text(
-            _result,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 36,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final primary = Theme.of(context).colorScheme.primary;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
+    return PageBody(
+      children: [
+        const Heading('Choose Category'),
+        Row(
+          children: [
+            _categoryCard(
+              Category.temperature,
+              Icons.thermostat,
+              'Temperature',
+            ),
+            const SizedBox(width: 10),
+            _categoryCard(Category.length, Icons.straighten, 'Length'),
+            const SizedBox(width: 10),
+            _categoryCard(Category.weight, Icons.scale, 'Weight'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        WhiteCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SegmentedButton<Category>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: Category.temperature,
-                    icon: Icon(Icons.thermostat),
-                    label: Text('Temp'),
-                  ),
-                  ButtonSegment(
-                    value: Category.length,
-                    icon: Icon(Icons.straighten),
-                    label: Text('Length'),
-                  ),
-                  ButtonSegment(
-                    value: Category.weight,
-                    icon: Icon(Icons.scale),
-                    label: Text('Weight'),
-                  ),
-                ],
-                selected: {_category},
-                onSelectionChanged: _changeCategory,
+              const Heading('From'),
+              _unitPicker(_from, (u) => _from = u),
+              Align(
+                child: IconButton(
+                  tooltip: 'Swap units',
+                  onPressed: _swapUnits,
+                  icon: const Icon(Icons.swap_vert),
+                ),
+              ),
+              const Heading('To'),
+              _unitPicker(_to, (u) => _to = u),
+              const SizedBox(height: 16),
+              const Heading('Enter value'),
+              TextFormField(
+                // A new key for each category clears old errors.
+                key: ValueKey(_category),
+                controller: _controller,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: _validate,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: const InputDecoration(hintText: 'e.g. 25'),
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 16),
-              _resultPanel(),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        // A new key for each category clears old errors.
-                        key: ValueKey(_category),
-                        controller: _controller,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: _validate,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                          signed: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Enter value',
-                          prefixIcon: const Icon(Icons.edit_outlined),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onChanged: (_) => setState(() {}),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    const Text('Result'),
+                    const SizedBox(height: 8),
+                    Text(
+                      _result,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: primary,
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _unitPicker(
-                              'From',
-                              _from,
-                                  (u) => _from = u,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Swap units',
-                            onPressed: _swapUnits,
-                            icon: const Icon(Icons.swap_horiz),
-                          ),
-                          Expanded(
-                            child: _unitPicker('To', _to, (u) => _to = u),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 16),
+        Text(_formula, textAlign: TextAlign.center),
+      ],
     );
   }
 }
