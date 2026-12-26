@@ -9,3 +9,11 @@
 | Light | Dark |
 |---|---|
 | ![Light](app1_profile_card/screenshots/light.png) | ![Dark](app1_profile_card/screenshots/dark.png) |
+
+## App 2: Smart Unit and CGPA Calculator
+
+Run the tests with `flutter test` inside `app2_unit_converter`.
+
+| Unit Converter | CGPA Calculator |
+|---|---|
+| ![Converter](app2_unit_converter/screenshots/converter.png) | ![CGPA](app2_unit_converter/screenshots/cgpa.png) |
