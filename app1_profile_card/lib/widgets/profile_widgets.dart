@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Coloured banner with the round photo on top.
 class PhotoHeader extends StatelessWidget {
-  const PhotoHeader({
-    super.key,
-    required this.initials,
-    required this.imagePath,
-  });
+  const PhotoHeader({super.key, required this.initials});
 
   final String initials;
-  final String imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +32,6 @@ class PhotoHeader extends StatelessWidget {
           child: CircleAvatar(
             radius: 55,
             backgroundColor: colors.primary,
-            foregroundImage: AssetImage(imagePath),
             // The initials show if the photo cannot be loaded.
             child: Text(
               initials,

@@ -42,10 +42,7 @@ class ProfileScreen extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
-                    PhotoHeader(
-                      initials: 'AE',
-                      imagePath: 'assets/profile.jpg',
-                    ),
+                    PhotoHeader(initials: 'AE'),
                     Padding(
                       padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
                       child: Column(
@@ -64,9 +61,9 @@ class ProfileScreen extends StatelessWidget {
                           SizedBox(height: 8),
                           Text(
                             "I'm a 300-level Software Engineering student "
-                                'with an interest in mobile app development. '
-                                "I'm learning Flutter and enjoy turning ideas "
-                                'into useful apps.',
+                            'with an interest in mobile app development. '
+                            "I'm learning Flutter and enjoy turning ideas "
+                            'into useful apps.',
                             style: TextStyle(height: 1.5),
                           ),
                           Divider(height: 32),

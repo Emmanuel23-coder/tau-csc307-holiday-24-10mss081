@@ -31,8 +31,9 @@ class _ProfileAppState extends State<ProfileApp> {
         brightness: brightness,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor:
-        isDark ? const Color(0xFF2A1F5C) : const Color(0xFF4B2FB8),
+        backgroundColor: isDark
+            ? const Color(0xFF2A1F5C)
+            : const Color(0xFF4B2FB8),
         foregroundColor: Colors.white,
       ),
     );

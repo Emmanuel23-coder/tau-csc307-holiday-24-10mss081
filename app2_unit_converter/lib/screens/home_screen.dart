@@ -25,9 +25,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: TabBarView(
-                children: [UnitConverterTab(), CgpaTab()],
-              ),
+              child: TabBarView(children: [UnitConverterTab(), CgpaTab()]),
             ),
           ],
         ),

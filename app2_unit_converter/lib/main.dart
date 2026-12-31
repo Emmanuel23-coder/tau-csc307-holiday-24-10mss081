@@ -17,10 +17,7 @@ class StudentToolsApp extends StatelessWidget {
       title: 'Smart Calculator',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _purple,
-          primary: _purple,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: _purple, primary: _purple),
         scaffoldBackgroundColor: const Color(0xFFF9F9FC),
         appBarTheme: const AppBarTheme(
           backgroundColor: _purple,

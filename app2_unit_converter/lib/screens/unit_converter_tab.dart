@@ -102,7 +102,9 @@ class _UnitConverterTabState extends State<UnitConverterTab>
             children: [
               Icon(icon, color: color, size: 32),
               const SizedBox(height: 8),
-              FittedBox(child: Text(label, style: TextStyle(color: color))),
+              FittedBox(
+                child: Text(label, style: TextStyle(color: color)),
+              ),
             ],
           ),
         ),

@@ -16,6 +16,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   final _units = TextEditingController();
   final _score = TextEditingController();
   final List<Course> _courses = [];
+  String? _picked; // grade tapped by the user
 
   @override
   bool get wantKeepAlive => true;
@@ -35,9 +36,11 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
         Course(
           name: _name.text.trim(),
           units: int.parse(_units.text.trim()),
-          score: double.parse(_score.text.trim()),
+          score: double.tryParse(_score.text.trim()),
+          letter: _picked,
         ),
       );
+      _picked = null;
     });
     _formKey.currentState!.reset();
     _name.clear();
@@ -57,6 +60,8 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   }
 
   String? _validateScore(String? text) {
+    // The score can be left empty when a grade box has been tapped.
+    if (_picked != null && (text == null || text.trim().isEmpty)) return null;
     final score = double.tryParse(text?.trim() ?? '');
     if (score == null || !(score >= 0 && score <= 100)) {
       return 'Enter 0 to 100';
@@ -65,13 +70,13 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   }
 
   Widget _field(
-      String label,
-      String hint,
-      TextEditingController controller,
-      String? Function(String?) validator, {
-        TextInputType? keyboard,
-        ValueChanged<String>? onChanged,
-      }) {
+    String label,
+    String hint,
+    TextEditingController controller,
+    String? Function(String?) validator, {
+    TextInputType? keyboard,
+    ValueChanged<String>? onChanged,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -96,29 +101,37 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
 
   /// The grade for the score being typed, or null if it is not valid yet.
   String? get _typedGrade {
-    if (_validateScore(_score.text) != null) return null;
+    if (_score.text.trim().isEmpty || _validateScore(_score.text) != null) {
+      return null;
+    }
     final score = double.parse(_score.text.trim());
     return Course(name: '', units: 1, score: score).grade;
   }
 
   Widget _gradeBox(String grade) {
-    final selected = grade == _typedGrade;
+    final selected = grade == (_picked ?? _typedGrade);
     final color = _gradeColor(grade);
 
     return Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? color : color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          grade,
-          style: TextStyle(
-            color: selected ? Colors.white : color,
-            fontWeight: FontWeight.bold,
+      child: GestureDetector(
+        onTap: () => setState(() {
+          _picked = grade;
+          _score.clear();
+        }),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? color : color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            grade,
+            style: TextStyle(
+              color: selected ? Colors.white : color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
@@ -139,7 +152,9 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                 children: [
                   Text(course.name),
                   Text(
-                    '${course.units} CU  •  Score ${course.score}',
+                    course.score == null
+                        ? '${course.units} CU'
+                        : '${course.units} CU  •  Score ${course.score}',
                     style: const TextStyle(color: Colors.black54),
                   ),
                 ],
@@ -226,7 +241,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                         _score,
                         _validateScore,
                         keyboard: number,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) => setState(() => _picked = null),
                       ),
                     ),
                   ],

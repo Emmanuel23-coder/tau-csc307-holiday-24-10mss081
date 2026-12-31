@@ -1,12 +1,21 @@
 /// A course and the grading rules, kept apart from the screen for testing.
 class Course {
-  const Course({required this.name, required this.units, required this.score});
+  /// Give either a score (0 to 100) or a letter picked by the user.
+  const Course({
+    required this.name,
+    required this.units,
+    this.score,
+    this.letter,
+  }) : assert(score != null || letter != null);
 
   final String name;
   final int units;
-  final double score;
+  final double? score;
+  final String? letter;
 
   String get grade {
+    if (letter != null) return letter!;
+    final score = this.score!;
     if (score >= 70) return 'A';
     if (score >= 60) return 'B';
     if (score >= 50) return 'C';
